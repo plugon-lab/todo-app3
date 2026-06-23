@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Claude Code — 어디서 쓸까?</title>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: #faf7f2;
+    font-family: 'Geist', sans-serif;
+    padding: 48px 32px 64px;
+    max-width: 900px;
+    margin: 0 auto;
+  }
+
+  .eyebrow {
+    font-family: 'Geist Mono', monospace;
+    font-size: 8px;
+    font-weight: 500;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: #78716c;
+    margin-bottom: 8px;
+  }
+
+  h1 {
+    font-family: 'Instrument Serif', serif;
+    font-size: 1.75rem;
+    font-weight: 400;
+    color: #1c1917;
+    margin-bottom: 4px;
+    line-height: 1.2;
+  }
+
+  .subtitle {
+    font-size: 13px;
+    color: #57534e;
+    margin-bottom: 32px;
+  }
+
+  /* SVG 다이어그램 컨테이너 */
+  .diagram-wrap {
+    background: #efeee5;
+    border: 1px solid rgba(28,25,23,0.12);
+    border-radius: 8px;
+    overflow-x: auto;
+    margin-bottom: 32px;
+  }
+
+  /* 카드 섹션 */
+  .cards {
+    display: grid;
+    grid-template-columns: 1.1fr 1fr 0.9fr;
+    gap: 16px;
+    margin-bottom: 32px;
+  }
+
+  .card {
+    background: #ffffff;
+    border: 1px solid rgba(28,25,23,0.12);
+    border-radius: 6px;
+    padding: 20px;
+  }
+
+  .card .eyebrow { margin-bottom: 6px; }
+
+  .card-header {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+
+  .card-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+
+  .card-dot.ink   { background: #1c1917; }
+  .card-dot.muted { background: #78716c; }
+  .card-dot.coral { background: #b5523a; }
+
+  .card h3 {
+    font-size: 13px;
+    font-weight: 600;
+    color: #1c1917;
+  }
+
+  .card ul {
+    list-style: none;
+    padding: 0;
+  }
+
+  .card ul li {
+    font-size: 12px;
+    color: #57534e;
+    padding: 3px 0;
+    padding-left: 12px;
+    position: relative;
+    line-height: 1.4;
+  }
+
+  .card ul li::before {
+    content: '—';
+    position: absolute;
+    left: 0;
+    color: rgba(28,25,23,0.30);
+    font-size: 10px;
+  }
+
+  .card ul li.pro::before  { content: '+'; color: #2563eb; font-weight: 600; }
+  .card ul li.con::before  { content: '·'; color: #78716c; }
+
+  .tag {
+    display: inline-block;
+    font-family: 'Geist Mono', monospace;
+    font-size: 8px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    padding: 2px 6px;
+    border-radius: 2px;
+    margin-bottom: 8px;
+  }
+
+  .tag.cli  { background: rgba(28,25,23,0.06); color: #57534e; border: 0.8px solid rgba(28,25,23,0.20); }
+  .tag.ide  { background: rgba(37,99,235,0.07); color: #2563eb; border: 0.8px solid rgba(37,99,235,0.25); }
+  .tag.web  { background: rgba(181,82,58,0.07); color: #b5523a; border: 0.8px solid rgba(181,82,58,0.30); }
+
+  footer {
+    border-top: 1px solid rgba(28,25,23,0.10);
+    padding-top: 16px;
+    font-family: 'Geist Mono', monospace;
+    font-size: 9px;
+    color: #78716c;
+    letter-spacing: 0.06em;
+  }
+</style>
+</head>
+<body>
+
+<p class="eyebrow">TOOL COMPARISON · CLAUDE CODE</p>
+<h1>Claude Code, 어디서 쓸까?</h1>
+<p class="subtitle">터미널, VS Code, 웹 — 세 환경의 차이와 추천 상황</p>
+
+<!-- SVG 다이어그램 -->
+<div class="diagram-wrap">
+<svg viewBox="0 0 840 400" xmlns="http://www.w3.org/2000/svg" style="display:block; width:100%; min-width:640px;">
+  <defs>
+    <pattern id="dots" width="22" height="22" patternUnits="userSpaceOnUse">
+      <circle cx="1" cy="1" r="0.9" fill="rgba(28,25,23,0.10)"/>
+    </pattern>
+    <marker id="arr" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto">
+      <path d="M0,0 L6,3 L0,6 Z" fill="#57534e"/>
+    </marker>
+    <marker id="arr-b" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto">
+      <path d="M0,0 L6,3 L0,6 Z" fill="#2563eb"/>
+    </marker>
+    <marker id="arr-c" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto">
+      <path d="M0,0 L6,3 L0,6 Z" fill="#b5523a"/>
+    </marker>
+  </defs>
+
+  <!-- bg -->
+  <rect width="840" height="400" fill="#efeee5"/>
+  <rect width="840" height="400" fill="url(#dots)" opacity="0.6"/>
+
+  <!-- ── 중앙 루트 노드: Claude Code ── -->
+  <!-- 루트 박스 (focal) -->
+  <rect x="320" y="28" width="200" height="56" rx="6" fill="rgba(181,82,58,0.08)" stroke="#b5523a" stroke-width="1.2"/>
+  <rect x="328" y="34" width="44" height="13" rx="2" fill="transparent" stroke="rgba(181,82,58,0.40)" stroke-width="0.8"/>
+  <text x="350" y="44" fill="#b5523a" font-size="7" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">AGENT</text>
+  <text x="420" y="60" fill="#1c1917" font-size="13" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">Claude Code</text>
+  <text x="420" y="76" fill="#57534e" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">설치·구독 공통</text>
+
+  <!-- ── 세 갈래 선 ── -->
+  <!-- 좌: 터미널 -->
+  <line x1="320" y1="56" x2="164" y2="152" stroke="#57534e" stroke-width="1" marker-end="url(#arr)"/>
+  <!-- 중: VS Code -->
+  <line x1="420" y1="84" x2="420" y2="148" stroke="#2563eb" stroke-width="1" marker-end="url(#arr-b)"/>
+  <!-- 우: 웹 -->
+  <line x1="520" y1="56" x2="672" y2="152" stroke="#b5523a" stroke-width="1" marker-end="url(#arr-c)"/>
+
+  <!-- ══ 노드 A: 터미널(CLI) ══ -->
+  <rect x="44" y="152" width="240" height="60" rx="6" fill="#ffffff" stroke="#1c1917" stroke-width="1"/>
+  <rect x="52" y="158" width="52" height="13" rx="2" fill="transparent" stroke="rgba(28,25,23,0.30)" stroke-width="0.8"/>
+  <text x="78" y="168" fill="#57534e" font-size="7" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">TERMINAL</text>
+  <text x="164" y="184" fill="#1c1917" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">PowerShell / Terminal</text>
+  <text x="164" y="200" fill="#57534e" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">npm install -g @anthropic-ai/claude-code</text>
+
+  <!-- A 하위 카드들 -->
+  <!-- A-1: 장점 -->
+  <rect x="44" y="232" width="112" height="72" rx="6" fill="rgba(28,25,23,0.03)" stroke="rgba(28,25,23,0.20)" stroke-width="0.8"/>
+  <text x="100" y="248" fill="#78716c" font-size="7" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.10em">장점</text>
+  <text x="56" y="264" fill="#1c1917" font-size="10" font-family="'Geist', sans-serif">가장 강력한 제어</text>
+  <text x="56" y="278" fill="#1c1917" font-size="10" font-family="'Geist', sans-serif">리소스 가벼움</text>
+  <text x="56" y="292" fill="#1c1917" font-size="10" font-family="'Geist', sans-serif">자동화·CI 통합</text>
+
+  <!-- A-2: 단점 -->
+  <rect x="172" y="232" width="112" height="72" rx="6" fill="rgba(28,25,23,0.03)" stroke="rgba(28,25,23,0.20)" stroke-width="0.8"/>
+  <text x="228" y="248" fill="#78716c" font-size="7" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.10em">단점</text>
+  <text x="184" y="264" fill="#57534e" font-size="10" font-family="'Geist', sans-serif">진입장벽 높음</text>
+  <text x="184" y="278" fill="#57534e" font-size="10" font-family="'Geist', sans-serif">시각 피드백 없음</text>
+  <text x="184" y="292" fill="#57534e" font-size="10" font-family="'Geist', sans-serif">Windows 설정 번거로움</text>
+
+  <!-- A 추천 -->
+  <rect x="44" y="316" width="240" height="32" rx="6" fill="rgba(28,25,23,0.05)" stroke="rgba(28,25,23,0.15)" stroke-width="0.8" stroke-dasharray="4,3"/>
+  <text x="164" y="334" fill="#57534e" font-size="10" font-family="'Geist', sans-serif" text-anchor="middle">개발 경험자 · 자동화 필요 시</text>
+
+  <!-- ══ 노드 B: VS Code ══ -->
+  <rect x="300" y="148" width="240" height="60" rx="6" fill="#ffffff" stroke="#2563eb" stroke-width="1"/>
+  <rect x="308" y="154" width="56" height="13" rx="2" fill="transparent" stroke="rgba(37,99,235,0.30)" stroke-width="0.8"/>
+  <text x="336" y="164" fill="#2563eb" font-size="7" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">VS CODE</text>
+  <text x="420" y="184" fill="#1c1917" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">VS Code 확장 프로그램</text>
+  <text x="420" y="200" fill="#57534e" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">Extensions → "Claude Code" 검색</text>
+
+  <!-- B 하위 카드들 -->
+  <rect x="300" y="228" width="112" height="72" rx="6" fill="rgba(37,99,235,0.03)" stroke="rgba(37,99,235,0.20)" stroke-width="0.8"/>
+  <text x="356" y="244" fill="#2563eb" font-size="7" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.10em">장점</text>
+  <text x="312" y="260" fill="#1c1917" font-size="10" font-family="'Geist', sans-serif">실시간 diff 시각화</text>
+  <text x="312" y="274" fill="#1c1917" font-size="10" font-family="'Geist', sans-serif">Plan 모드 (수락 전 편집)</text>
+  <text x="312" y="288" fill="#1c1917" font-size="10" font-family="'Geist', sans-serif">Anthropic 공식 권장</text>
+
+  <rect x="428" y="228" width="112" height="72" rx="6" fill="rgba(37,99,235,0.03)" stroke="rgba(37,99,235,0.20)" stroke-width="0.8"/>
+  <text x="484" y="244" fill="#2563eb" font-size="7" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.10em">단점</text>
+  <text x="440" y="260" fill="#57534e" font-size="10" font-family="'Geist', sans-serif">VS Code 필수</text>
+  <text x="440" y="274" fill="#57534e" font-size="10" font-family="'Geist', sans-serif">메모리 사용 높음</text>
+  <text x="440" y="288" fill="#57534e" font-size="10" font-family="'Geist', sans-serif">고급 기능은 CLI 병행</text>
+
+  <rect x="300" y="312" width="240" height="32" rx="6" fill="rgba(37,99,235,0.04)" stroke="rgba(37,99,235,0.18)" stroke-width="0.8" stroke-dasharray="4,3"/>
+  <text x="420" y="332" fill="#2563eb" font-size="10" font-family="'Geist', sans-serif" text-anchor="middle">코딩 주 사용자 · CLI 낯선 개발자</text>
+
+  <!-- ══ 노드 C: 웹 ══ -->
+  <rect x="556" y="152" width="240" height="60" rx="6" fill="rgba(181,82,58,0.08)" stroke="#b5523a" stroke-width="1"/>
+  <rect x="564" y="158" width="36" height="13" rx="2" fill="transparent" stroke="rgba(181,82,58,0.40)" stroke-width="0.8"/>
+  <text x="582" y="168" fill="#b5523a" font-size="7" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">WEB</text>
+  <text x="676" y="184" fill="#1c1917" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">claude.ai / code</text>
+  <text x="676" y="200" fill="#57534e" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">브라우저 접속 · 설치 불필요</text>
+
+  <!-- C 하위 카드들 -->
+  <rect x="556" y="232" width="112" height="72" rx="6" fill="rgba(181,82,58,0.04)" stroke="rgba(181,82,58,0.25)" stroke-width="0.8"/>
+  <text x="612" y="248" fill="#b5523a" font-size="7" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.10em">장점</text>
+  <text x="568" y="264" fill="#1c1917" font-size="10" font-family="'Geist', sans-serif">설치 불필요</text>
+  <text x="568" y="278" fill="#1c1917" font-size="10" font-family="'Geist', sans-serif">병렬 세션 자동 지원</text>
+  <text x="568" y="292" fill="#1c1917" font-size="10" font-family="'Geist', sans-serif">모바일 연동 가능</text>
+
+  <rect x="684" y="232" width="112" height="72" rx="6" fill="rgba(181,82,58,0.04)" stroke="rgba(181,82,58,0.25)" stroke-width="0.8"/>
+  <text x="740" y="248" fill="#b5523a" font-size="7" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.10em">단점</text>
+  <text x="696" y="264" fill="#57534e" font-size="10" font-family="'Geist', sans-serif">GitHub 연동 필수</text>
+  <text x="696" y="278" fill="#57534e" font-size="10" font-family="'Geist', sans-serif">Pro/Max 구독 필요</text>
+  <text x="696" y="292" fill="#57534e" font-size="10" font-family="'Geist', sans-serif">로컬 파일 접근 불가</text>
+
+  <rect x="556" y="316" width="240" height="32" rx="6" fill="rgba(181,82,58,0.05)" stroke="rgba(181,82,58,0.20)" stroke-width="0.8" stroke-dasharray="4,3"/>
+  <text x="676" y="334" fill="#b5523a" font-size="10" font-family="'Geist', sans-serif" text-anchor="middle">입문자 · GitHub 팀 · 이동 중</text>
+
+  <!-- ── legend strip ── -->
+  <line x1="32" y1="372" x2="808" y2="372" stroke="rgba(28,25,23,0.10)" stroke-width="0.8"/>
+  <text x="32" y="388" fill="#78716c" font-size="8" font-family="'Geist Mono', monospace" letter-spacing="0.14em">LEGEND</text>
+
+  <!-- 흰 박스 = 기본 환경 -->
+  <rect x="100" y="378" width="10" height="10" rx="2" fill="#ffffff" stroke="#1c1917" stroke-width="1"/>
+  <text x="114" y="388" fill="#57534e" font-size="8" font-family="'Geist Mono', monospace">기본 환경 (로컬)</text>
+
+  <!-- 파란 박스 = IDE 확장 -->
+  <rect x="240" y="378" width="10" height="10" rx="2" fill="rgba(37,99,235,0.07)" stroke="#2563eb" stroke-width="1"/>
+  <text x="254" y="388" fill="#57534e" font-size="8" font-family="'Geist Mono', monospace">IDE 확장 (공식 권장)</text>
+
+  <!-- 코랄 박스 = 웹/클라우드 -->
+  <rect x="400" y="378" width="10" height="10" rx="2" fill="rgba(181,82,58,0.08)" stroke="#b5523a" stroke-width="1"/>
+  <text x="414" y="388" fill="#57534e" font-size="8" font-family="'Geist Mono', monospace">웹/클라우드 (베타)</text>
+
+  <!-- 점선 = 추천 대상 -->
+  <rect x="556" y="380" width="32" height="8" rx="2" fill="rgba(28,25,23,0.03)" stroke="rgba(28,25,23,0.25)" stroke-width="0.8" stroke-dasharray="4,3"/>
+  <text x="592" y="388" fill="#57534e" font-size="8" font-family="'Geist Mono', monospace">추천 대상</text>
+</svg>
+</div>
+
+<!-- 요약 카드 -->
+<div class="cards">
+  <div class="card">
+    <span class="tag cli">Terminal · CLI</span>
+    <div class="card-header">
+      <span class="card-dot ink"></span>
+      <h3>PowerShell / Terminal</h3>
+    </div>
+    <ul>
+      <li class="pro">가장 강력하고 세밀한 제어</li>
+      <li class="pro">CI/CD, 자동화 파이프라인 통합</li>
+      <li class="con">터미널 진입장벽 있음</li>
+      <li class="con">시각적 피드백 없음</li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <span class="tag ide">VS Code · 공식 권장</span>
+    <div class="card-header">
+      <span class="card-dot muted"></span>
+      <h3>VS Code 확장 프로그램</h3>
+    </div>
+    <ul>
+      <li class="pro">실시간 diff · Plan 모드</li>
+      <li class="pro">Anthropic 공식 권장 방식</li>
+      <li class="con">VS Code 필수 설치</li>
+      <li class="con">메모리 사용 상대적으로 높음</li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <span class="tag web">Web · 클라우드</span>
+    <div class="card-header">
+      <span class="card-dot coral"></span>
+      <h3>claude.ai/code</h3>
+    </div>
+    <ul>
+      <li class="pro">설치 없이 바로 시작</li>
+      <li class="pro">병렬 세션 · 모바일 연동</li>
+      <li class="con">GitHub 연동 필수</li>
+      <li class="con">Pro/Max 구독 필요</li>
+    </ul>
+  </div>
+</div>
+
+<footer>
+  PLUG:ON · Claude Code 환경 비교 · 2026 — 입문자는 웹 → VS Code → CLI 순으로 탐색 권장
+</footer>
+
+</body>
+</html>
